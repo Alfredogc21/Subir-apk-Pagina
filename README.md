@@ -75,12 +75,15 @@ Los archivos solo se descargan a través de la aplicación, con la sesión inici
 | ------------------------- | -------------------------- | ----------------------------------------------------- |
 | `APP_PASSWORD`            | (vacía)                    | Contraseña de acceso. Sin ella nadie puede entrar     |
 | `APP_NAME`                | `Gestor de APK`            | Título de la página                                   |
-| `APP_TIMEZONE`            | `UTC`                      | Zona horaria de las fechas mostradas y de los nombres |
+| `APP_TIMEZONE`            | `America/Bogota`           | Zona horaria de las fechas y de los nombres           |
 | `APK_STORAGE_PATH`        | `storage/app/private/apks` | Carpeta de los APK (ruta absoluta)                    |
 | `APK_MAX_SIZE_KB`         | `204800` (200 MB)          | Tamaño máximo por archivo                             |
 | `SESSION_DRIVER`          | `file`                     | Las sesiones se guardan en archivos                   |
 | `SESSION_EXPIRE_ON_CLOSE` | `true`                     | La sesión termina al cerrar el navegador              |
 | `CACHE_STORE`             | `file`                     | La caché (bloqueos incluidos) se guarda en archivos   |
+
+Si `APP_TIMEZONE` no está definida se usa UTC. Los APK ya subidos conservan en su nombre la hora con la que se guardaron;
+la fecha mostrada en el listado siempre se calcula con la zona horaria vigente.
 
 ## Seguridad
 
@@ -98,7 +101,9 @@ Los archivos solo se descargan a través de la aplicación, con la sesión inici
 
 - **Acceso**: página de contraseña, bloqueo por intentos fallidos y botón para salir.
 - **Subir**: formulario con un único campo de archivo. Al guardar se redirige al listado con un aviso de confirmación.
-- **Listar**: lista de los APK de la carpeta, del más reciente al más antiguo, con nombre, tamaño y fecha.
+- **Listar**: los APK de la carpeta del más reciente al más antiguo, con nombre, tamaño y fecha. Por defecto se muestran
+  los 5 últimos; un selector junto al título permite ver los 10 últimos o todos. Con 10 o todos la lista tiene su propia
+  barra de desplazamiento, de modo que la página no crece sin límite.
 - **Descargar**: cada APK se descarga como adjunto con el tipo `application/vnd.android.package-archive`.
 - **Subidas demasiado grandes**: si la petición supera `post_max_size` se muestra una página 413 con el límite del
   servidor, en lugar del error genérico de PHP.
@@ -133,8 +138,10 @@ modo que nunca se sirve un nombre fuera de ese formato.
 
 - CSS plano siguiendo BEM (`page`, `card`, `field`, `alert`, `button`, `apks`), mobile-first y con modo claro/oscuro
   según `prefers-color-scheme`.
-- Un único script (`upload-form.js`) deshabilita el botón mientras se envía el formulario de subida para evitar envíos
-  dobles.
+- Un script (`upload-form.js`) deshabilita el botón mientras se envía el formulario de subida para evitar envíos
+  dobles, y otro (`auto-submit.js`) envía el selector de cantidad al cambiarlo; sin JavaScript aparece un botón **Ver**.
+- La cantidad se filtra en el servidor (`?limit=5|10|all`), por lo que solo se renderiza lo que se muestra. Cualquier
+  valor distinto vuelve a 5.
 - Etiquetas, `role="alert"`/`role="status"` y `aria-invalid` en los mensajes y campos.
 
 ## Decisiones técnicas
@@ -162,10 +169,11 @@ modo que nunca se sirve un nombre fuera de ese formato.
 **Agregado**
 
 - Acceso: `AccessController`, `AccessGate`, `LoginThrottle`, `AccessAttempt`, `RequirePassword` y `LoginRequest`.
-- APK: `ApkController`, `StoreApkRequest`, `ValidApk`, `ApkStorage` y `StoredApk`.
+- APK: `ApkController`, `StoreApkRequest`, `ValidApk`, `ApkStorage`, `StoredApk` y `ApkListLimit`.
 - HTTP: `SecurityHeaders` y la página 413.
 - Configuración: `config/apk.php` y el disco `apks` en `config/filesystems.php`.
-- Interfaz: layout `x-layouts.app`, vistas `access/login`, `apks/index` y `errors/413`, `upload-form.js` y los estilos BEM.
+- Interfaz: layout `x-layouts.app`, vistas `access/login`, `apks/index` y `errors/413`, `upload-form.js`, `auto-submit.js`
+  y los estilos BEM.
 - Pruebas: ver la sección siguiente.
 
 **Modificado**
@@ -195,7 +203,7 @@ composer test
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `tests/Feature/ApkAccessTest.php`      | Redirección al login, contraseña correcta e incorrecta, intentos restantes, bloqueo de 10 minutos y su expiración, bloqueo por IP, cambio de contraseña, acceso sin configurar, salida y cabeceras |
 | `tests/Feature/ApkUploadTest.php`      | Guardado y nombre normalizado, extensión, ZIP, manifiesto, tamaño máximo y respuesta 413                                                                                                         |
-| `tests/Feature/ApkListingTest.php`     | Estado vacío, orden, tamaño, fecha, enlace de descarga e ignorar archivos ajenos                                                                                                                 |
+| `tests/Feature/ApkListingTest.php`     | Estado vacío, orden, tamaño, fecha en la zona horaria configurada, límite de 5, 10 y todos, valores inválidos, selector, enlace de descarga e ignorar archivos ajenos                            |
 | `tests/Feature/ApkDownloadTest.php`    | Descarga como adjunto, 404 y rechazo de nombres fuera del formato (incluido `../`)                                                                                                               |
 | `tests/Unit/StoredApkTest.php`         | Formato del tamaño en B, KB, MB y GB                                                                                                                                                             |
 
@@ -207,6 +215,8 @@ sesión y generación de APK de prueba).
 ```text
 .
 ├── app/
+│   ├── Enums/
+│   │   └── ApkListLimit.php            # 5, 10 o todos
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── AccessController.php    # login y salida
@@ -227,7 +237,7 @@ sesión y generación de APK de prueba).
 │   └── Services/
 │       ├── AccessAttempt.php           # resultado de un intento de acceso
 │       ├── AccessGate.php              # contraseña y sesión
-│       ├── ApkStorage.php              # guardar, listar y descargar
+│       ├── ApkStorage.php              # guardar, listar los más recientes y descargar
 │       ├── LoginThrottle.php           # intentos, bloqueo y candado
 │       └── StoredApk.php               # datos de un APK guardado
 ├── bootstrap/
@@ -243,6 +253,7 @@ sesión y generación de APK de prueba).
 │   ├── css/app.css                     # estilos BEM
 │   ├── js/
 │   │   ├── app.js
+│   │   ├── auto-submit.js
 │   │   └── upload-form.js
 │   └── views/
 │       ├── access/login.blade.php

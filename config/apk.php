@@ -14,4 +14,15 @@ return [
 
     'max_size_kb' => (int) env('APK_MAX_SIZE_KB', 204800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Contraseña de acceso
+    |--------------------------------------------------------------------------
+    |
+    | Sin contraseña configurada nadie puede entrar.
+    |
+    */
+
+    'access_password' => env('APP_PASSWORD'),
+
 ];

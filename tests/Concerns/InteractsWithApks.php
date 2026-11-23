@@ -10,6 +10,8 @@ use ZipArchive;
 
 trait InteractsWithApks
 {
+    protected const ACCESS_PASSWORD = 'correct-horse-battery';
+
     protected function setUpInteractsWithApks(): void
     {
         $this->withoutVite();
@@ -19,6 +21,13 @@ trait InteractsWithApks
     protected function apkDisk(): FilesystemAdapter
     {
         return Storage::disk(ApkStorage::DISK);
+    }
+
+    protected function signIn(): void
+    {
+        config(['apk.access_password' => self::ACCESS_PASSWORD]);
+
+        $this->post(route('login.store'), ['password' => self::ACCESS_PASSWORD]);
     }
 
     protected function apkUpload(string $name = 'app-release.apk'): UploadedFile

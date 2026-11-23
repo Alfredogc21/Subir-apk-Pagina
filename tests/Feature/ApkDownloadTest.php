@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\InteractsWithApks;
 use Tests\TestCase;
@@ -17,7 +16,7 @@ class ApkDownloadTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->make());
+        $this->signIn();
     }
 
     public function test_it_downloads_a_stored_apk_as_an_attachment(): void

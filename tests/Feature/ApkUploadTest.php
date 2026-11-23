@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,7 +16,7 @@ class ApkUploadTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->make());
+        $this->signIn();
     }
 
     public function test_it_stores_a_valid_apk_with_a_sanitized_unique_name(): void

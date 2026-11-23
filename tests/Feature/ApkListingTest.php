@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Tests\Concerns\InteractsWithApks;
 use Tests\TestCase;
 
@@ -14,7 +13,7 @@ class ApkListingTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->make());
+        $this->signIn();
     }
 
     public function test_it_shows_an_empty_state_when_there_are_no_apks(): void

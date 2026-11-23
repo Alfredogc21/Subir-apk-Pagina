@@ -1,15 +1,21 @@
 <x-layouts.app>
-    <h1 class="page__title">{{ config('app.name') }}</h1>
+    <header class="page__header">
+        <h1 class="page__title">{{ config('app.name') }}</h1>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="button button--secondary" type="submit">Salir</button>
+        </form>
+    </header>
 
     @if (session('status'))
         <p class="alert alert--success" role="status">{{ session('status') }}</p>
     @endif
 
-    <form class="upload" method="POST" action="{{ route('apks.store') }}" enctype="multipart/form-data" data-upload-form>
+    <form class="card" method="POST" action="{{ route('apks.store') }}" enctype="multipart/form-data" data-upload-form>
         @csrf
-        <label class="upload__label" for="apk">Subir un archivo APK</label>
+        <label class="field__label" for="apk">Subir un archivo APK</label>
         <input
-            class="upload__input"
+            class="field__input field__input--file"
             id="apk"
             name="apk"
             type="file"

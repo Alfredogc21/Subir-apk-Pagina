@@ -1,0 +1,232 @@
+:root {
+    color-scheme: light dark;
+
+    --color-bg: #f5f6f8;
+    --color-surface: #ffffff;
+    --color-text: #1a1d21;
+    --color-muted: #5b6370;
+    --color-border: #d9dde3;
+    --color-accent: #0b6e3f;
+    --color-accent-hover: #095a34;
+    --color-on-accent: #ffffff;
+    --color-success-bg: #e6f4ec;
+    --color-success-text: #0b5b34;
+    --color-danger-bg: #fdecea;
+    --color-danger-text: #9f1c14;
+
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --radius: 0.75rem;
+    --radius-small: 0.5rem;
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-bg: #121417;
+        --color-surface: #1b1f24;
+        --color-text: #eceff3;
+        --color-muted: #9aa3af;
+        --color-border: #2c323a;
+        --color-accent: #3ddc84;
+        --color-accent-hover: #6ee7a3;
+        --color-on-accent: #07210f;
+        --color-success-bg: #12301f;
+        --color-success-text: #8be8b4;
+        --color-danger-bg: #3a1714;
+        --color-danger-text: #ffb4ab;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.page {
+    min-height: 100dvh;
+    padding: var(--space-2);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+}
+
+.page__content {
+    display: grid;
+    gap: var(--space-3);
+    width: min(100%, 40rem);
+    margin-inline: auto;
+}
+
+.page__title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.alert {
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-small);
+}
+
+.alert--success {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.alert--error {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.button:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.button--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.button--primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+}
+
+.button--secondary {
+    border-color: var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+}
+
+.button--secondary:hover {
+    border-color: var(--color-accent);
+}
+
+.upload {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.upload__label {
+    font-weight: 600;
+}
+
+.upload__input {
+    width: 100%;
+    padding: var(--space-1);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-small);
+    color: var(--color-muted);
+    font: inherit;
+}
+
+.upload__input[aria-invalid='true'] {
+    border-color: var(--color-danger-text);
+}
+
+.upload__input::file-selector-button {
+    margin-inline-end: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.apks {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.apks__title {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.apks__list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.apks__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.apks__info {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.apks__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.apks__meta,
+.apks__empty {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.apks__empty {
+    margin: 0;
+}
+
+@media (min-width: 40rem) {
+    .page {
+        padding: 3rem var(--space-2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}

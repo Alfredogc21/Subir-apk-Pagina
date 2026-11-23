@@ -30,12 +30,22 @@
     </form>
 
     <section class="apks" aria-labelledby="apks-title">
-        <h2 class="apks__title" id="apks-title">APK disponibles</h2>
+        <div class="apks__header">
+            <h2 class="apks__title" id="apks-title">APK disponibles</h2>
+            <form method="GET" action="{{ route('apks.index') }}" data-auto-submit>
+                <select class="field__input field__input--compact" name="limit" aria-label="Cantidad de APK a mostrar">
+                    @foreach ($limits as $option)
+                        <option value="{{ $option->value }}" @selected($option === $limit)>{{ $option->label() }}</option>
+                    @endforeach
+                </select>
+                <noscript><button class="button button--secondary" type="submit">Ver</button></noscript>
+            </form>
+        </div>
 
         @if ($apks->isEmpty())
             <p class="apks__empty">Todavía no hay archivos subidos.</p>
         @else
-            <ul class="apks__list">
+            <ul @class(['apks__list', 'apks__list--scroll' => $limit->scrolls()]) @if ($limit->scrolls()) tabindex="0" aria-labelledby="apks-title" @endif>
                 @foreach ($apks as $apk)
                     <li class="apks__item">
                         <div class="apks__info">

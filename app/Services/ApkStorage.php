@@ -34,7 +34,7 @@ final class ApkStorage
     /**
      * @return Collection<int, StoredApk>
      */
-    public function all(): Collection
+    public function latest(?int $limit = null): Collection
     {
         $disk = $this->disk();
 
@@ -49,7 +49,8 @@ final class ApkStorage
                 ),
             ))
             ->sortByDesc(fn (StoredApk $apk): int => $apk->uploadedAt->getTimestamp())
-            ->values();
+            ->values()
+            ->when($limit !== null, fn (Collection $apks): Collection => $apks->take($limit));
     }
 
     public function exists(string $name): bool

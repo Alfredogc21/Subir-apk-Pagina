@@ -106,6 +106,23 @@ class ApkUploadTest extends TestCase
         $this->assertSame([], $this->apkDisk()->allFiles());
     }
 
+    public function test_it_answers_json_uploads_with_the_redirect_target_and_keeps_the_status_message(): void
+    {
+        $this->postJson(route('apks.store'), ['apk' => $this->apkUpload('app.apk')])
+            ->assertOk()
+            ->assertExactJson(['redirect' => route('apks.index')])
+            ->assertSessionHas('status');
+
+        $this->assertCount(1, $this->apkDisk()->allFiles());
+    }
+
+    public function test_it_answers_json_uploads_with_validation_errors(): void
+    {
+        $this->postJson(route('apks.store'))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.apk.0', 'Selecciona un archivo APK.');
+    }
+
     public function test_it_explains_when_the_request_exceeds_the_server_limit(): void
     {
         $postMaxSize = ini_parse_quantity(ini_get('post_max_size'));
@@ -118,5 +135,19 @@ class ApkUploadTest extends TestCase
             ->post(route('apks.store'))
             ->assertStatus(413)
             ->assertSee('El archivo supera el límite de subida del servidor');
+    }
+
+    public function test_it_answers_json_with_the_server_limit_when_the_request_is_too_large(): void
+    {
+        $postMaxSize = ini_parse_quantity(ini_get('post_max_size'));
+
+        if ($postMaxSize <= 0) {
+            $this->markTestSkipped('post_max_size no tiene límite en este entorno.');
+        }
+
+        $this->withServerVariables(['CONTENT_LENGTH' => $postMaxSize + 1])
+            ->postJson(route('apks.store'))
+            ->assertStatus(413)
+            ->assertJsonPath('message', 'El archivo supera el límite de subida del servidor ('.ini_get('post_max_size').').');
     }
 }

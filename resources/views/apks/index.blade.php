@@ -26,7 +26,11 @@
         @error('apk')
             <p class="alert alert--error" id="apk-error" role="alert">{{ $message }}</p>
         @enderror
-        <button class="button button--primary" type="submit" data-busy-label="Subiendo…">Subir</button>
+        <p class="alert alert--error" role="alert" data-upload-error hidden></p>
+        <div class="card__actions">
+            <button class="button button--primary" type="submit" data-busy-label="Subiendo…">Subir</button>
+            <span class="transfer" data-transfer hidden></span>
+        </div>
     </form>
 
     <section class="apks" aria-labelledby="apks-title">
@@ -55,11 +59,17 @@
                                 <time datetime="{{ $apk->uploadedAt->toIso8601String() }}">{{ $apk->uploadedAt->format('d/m/Y H:i') }}</time>
                             </span>
                         </div>
-                        <a
-                            class="button button--secondary"
-                            href="{{ route('apks.download', $apk->name) }}"
-                            aria-label="Descargar {{ $apk->name }}"
-                        >Descargar</a>
+                        <div class="apks__actions">
+                            <span class="transfer" data-transfer hidden></span>
+                            <a
+                                class="button button--secondary"
+                                href="{{ route('apks.download', $apk->name) }}"
+                                aria-label="Descargar {{ $apk->name }}"
+                                data-download
+                                data-filename="{{ $apk->name }}"
+                                data-size="{{ $apk->size }}"
+                            >Descargar</a>
+                        </div>
                     </li>
                 @endforeach
             </ul>

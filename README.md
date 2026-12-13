@@ -64,7 +64,7 @@ Los archivos solo se descargan a través de la aplicación, con la sesión inici
 
 ## Límites de subida
 
-- `APK_MAX_SIZE_KB`: tamaño máximo por archivo (por defecto 200 MB).
+- `APK_MAX_SIZE_KB`: tamaño máximo por archivo (por defecto 400 MB).
 - PHP aplica sus propios límites: `upload_max_filesize` y `post_max_size` deben ser iguales o mayores que el tamaño de
   los APK. En XAMPP vienen en 40M; se modifican en `php.ini` y requieren reiniciar el servidor. Para conexiones lentas,
   considerar también `max_input_time`.
@@ -77,7 +77,7 @@ Los archivos solo se descargan a través de la aplicación, con la sesión inici
 | `APP_NAME`                | `Gestor de APK`            | Título de la página                                   |
 | `APP_TIMEZONE`            | `America/Bogota`           | Zona horaria de las fechas y de los nombres           |
 | `APK_STORAGE_PATH`        | `storage/app/private/apks` | Carpeta de los APK (ruta absoluta)                    |
-| `APK_MAX_SIZE_KB`         | `204800` (200 MB)          | Tamaño máximo por archivo                             |
+| `APK_MAX_SIZE_KB`         | `409600` (400 MB)          | Tamaño máximo por archivo                             |
 | `SESSION_DRIVER`          | `file`                     | Las sesiones se guardan en archivos                   |
 | `SESSION_EXPIRE_ON_CLOSE` | `true`                     | La sesión termina al cerrar el navegador              |
 | `CACHE_STORE`             | `file`                     | La caché (bloqueos incluidos) se guarda en archivos   |
@@ -138,8 +138,17 @@ modo que nunca se sirve un nombre fuera de ese formato.
 
 - CSS plano siguiendo BEM (`page`, `card`, `field`, `alert`, `button`, `apks`), mobile-first y con modo claro/oscuro
   según `prefers-color-scheme`.
-- Un script (`upload-form.js`) deshabilita el botón mientras se envía el formulario de subida para evitar envíos
-  dobles, y otro (`auto-submit.js`) envía el selector de cantidad al cambiarlo; sin JavaScript aparece un botón **Ver**.
+- Un script (`upload-form.js`) sube el archivo con `XMLHttpRequest` y muestra junto al botón el avance real
+  (`Subiendo 45% · 12,3 MB de 27,1 MB · 2,1 MB/s · 0:06`); cuando el archivo ya llegó, indica que el servidor lo está
+  validando y guardando, y el contador de tiempo sigue corriendo para saber que no se ha trabado. `download-link.js`
+  hace lo mismo al descargar (`Descargando …`) con `fetch` y entrega el archivo al terminar; si algo falla (sesión
+  vencida, 404) vuelve a la descarga normal del enlace. `transfer.js` formatea y pinta el contador. Otro script
+  (`auto-submit.js`) envía el selector de cantidad al cambiarlo; sin JavaScript aparece un botón **Ver**, la subida
+  funciona como un formulario normal y la descarga como un enlace normal.
+- Para la subida con XHR, `ApkController::store` y la página 413 responden en JSON cuando la petición lo pide
+  (`Accept: application/json`); los errores de validación llegan como 422.
+- La descarga con progreso mantiene el archivo en memoria del navegador hasta terminar, por lo que conviene para APK de
+  tamaño normal.
 - La cantidad se filtra en el servidor (`?limit=5|10|all`), por lo que solo se renderiza lo que se muestra. Cualquier
   valor distinto vuelve a 5.
 - Etiquetas, `role="alert"`/`role="status"` y `aria-invalid` en los mensajes y campos.
@@ -172,7 +181,7 @@ modo que nunca se sirve un nombre fuera de ese formato.
 - APK: `ApkController`, `StoreApkRequest`, `ValidApk`, `ApkStorage`, `StoredApk` y `ApkListLimit`.
 - HTTP: `SecurityHeaders` y la página 413.
 - Configuración: `config/apk.php` y el disco `apks` en `config/filesystems.php`.
-- Interfaz: layout `x-layouts.app`, vistas `access/login`, `apks/index` y `errors/413`, `upload-form.js`, `auto-submit.js`
+- Interfaz: layout `x-layouts.app`, vistas `access/login`, `apks/index` y `errors/413`, `upload-form.js`, `download-link.js`, `transfer.js`, `auto-submit.js`
   y los estilos BEM.
 - Pruebas: ver la sección siguiente.
 
@@ -202,7 +211,7 @@ composer test
 | Archivo                                | Cubre                                                                                                                                                                                            |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `tests/Feature/ApkAccessTest.php`      | Redirección al login, contraseña correcta e incorrecta, intentos restantes, bloqueo de 10 minutos y su expiración, bloqueo por IP, cambio de contraseña, acceso sin configurar, salida y cabeceras |
-| `tests/Feature/ApkUploadTest.php`      | Guardado y nombre normalizado, extensión, ZIP, manifiesto, tamaño máximo y respuesta 413                                                                                                         |
+| `tests/Feature/ApkUploadTest.php`      | Guardado y nombre normalizado, extensión, ZIP, manifiesto, tamaño máximo, respuesta 413 y respuestas JSON (éxito, validación y 413) de la subida con progreso                                    |
 | `tests/Feature/ApkListingTest.php`     | Estado vacío, orden, tamaño, fecha en la zona horaria configurada, límite de 5, 10 y todos, valores inválidos, selector, enlace de descarga e ignorar archivos ajenos                            |
 | `tests/Feature/ApkDownloadTest.php`    | Descarga como adjunto, 404 y rechazo de nombres fuera del formato (incluido `../`)                                                                                                               |
 | `tests/Unit/StoredApkTest.php`         | Formato del tamaño en B, KB, MB y GB                                                                                                                                                             |
@@ -254,7 +263,9 @@ sesión y generación de APK de prueba).
 │   ├── js/
 │   │   ├── app.js
 │   │   ├── auto-submit.js
-│   │   └── upload-form.js
+│   │   ├── download-link.js            # descarga con progreso
+│   │   ├── transfer.js                 # contador de bytes, velocidad y tiempo
+│   │   └── upload-form.js              # subida con progreso
 │   └── views/
 │       ├── access/login.blade.php
 │       ├── apks/index.blade.php

@@ -6,6 +6,7 @@ use App\Enums\ApkListLimit;
 use App\Http\Requests\StoreApkRequest;
 use App\Services\ApkStorage;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -25,11 +26,19 @@ final class ApkController extends Controller
         ]);
     }
 
-    public function store(StoreApkRequest $request): RedirectResponse
+    public function store(StoreApkRequest $request): RedirectResponse|JsonResponse
     {
         $name = $this->apks->store($request->validated('apk'));
+        $status = "APK subido correctamente: {$name}";
 
-        return to_route('apks.index')->with('status', "APK subido correctamente: {$name}");
+        // upload-form.js sube con XHR para mostrar el avance y navega él mismo al listado.
+        if ($request->expectsJson()) {
+            $request->session()->flash('status', $status);
+
+            return response()->json(['redirect' => route('apks.index')]);
+        }
+
+        return to_route('apks.index')->with('status', $status);
     }
 
     public function download(string $apk): StreamedResponse

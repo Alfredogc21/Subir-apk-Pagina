@@ -66,8 +66,13 @@ Los archivos solo se descargan a través de la aplicación, con la sesión inici
 
 - `APK_MAX_SIZE_KB`: tamaño máximo por archivo (por defecto 400 MB).
 - PHP aplica sus propios límites: `upload_max_filesize` y `post_max_size` deben ser iguales o mayores que el tamaño de
-  los APK. En XAMPP vienen en 40M; se modifican en `php.ini` y requieren reiniciar el servidor. Para conexiones lentas,
-  considerar también `max_input_time`.
+  los APK. No se configuran en `.env`: ese archivo lo lee Laravel, y PHP aplica estos límites antes de que Laravel
+  arranque.
+- En XAMPP vienen en 40M; se modifican en `php.ini` y requieren reiniciar Apache. Para conexiones lentas, considerar
+  también `max_input_time`.
+- En hosting compartido con cPanel (PHP-FPM o CGI) los toma `public/.user.ini`, que viene en el proyecto con 400M y
+  410M. Debe estar en la carpeta del `index.php` del servidor y los cambios tardan hasta 5 minutos en aplicarse. En
+  HostGator el máximo es 512M para `upload_max_filesize` y 516M para `post_max_size`.
 
 ## Variables de entorno
 
@@ -180,7 +185,8 @@ modo que nunca se sirve un nombre fuera de ese formato.
 - Acceso: `AccessController`, `AccessGate`, `LoginThrottle`, `AccessAttempt`, `RequirePassword` y `LoginRequest`.
 - APK: `ApkController`, `StoreApkRequest`, `ValidApk`, `ApkStorage`, `StoredApk` y `ApkListLimit`.
 - HTTP: `SecurityHeaders` y la página 413.
-- Configuración: `config/apk.php` y el disco `apks` en `config/filesystems.php`.
+- Configuración: `config/apk.php`, el disco `apks` en `config/filesystems.php` y `public/.user.ini` con los límites de
+  subida de PHP para cPanel.
 - Interfaz: layout `x-layouts.app`, vistas `access/login`, `apks/index` y `errors/413`, `upload-form.js`, `download-link.js`, `transfer.js`, `auto-submit.js`
   y los estilos BEM.
 - Pruebas: ver la sección siguiente.
@@ -258,6 +264,7 @@ sesión y generación de APK de prueba).
 │   └── ...
 ├── database/                           # plantilla, sin uso
 ├── public/
+│   └── .user.ini                       # límites de subida de PHP en cPanel
 ├── resources/
 │   ├── css/app.css                     # estilos BEM
 │   ├── js/
